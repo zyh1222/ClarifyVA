@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore ClarifyVA, a visual analytics framework that compares AI analysis plans and asks focused questions before execution. Try the student score demo and explore the results.">
+  <title>ClarifyVA — Proactive clarification for visual analytics</title>
+  <link rel="stylesheet" href="publicity.css">
+  <link rel="icon" href="assets/agent.png">
+  <link rel="alternate" hreflang="zh-CN" href="zh.html">
+  <script defer src="assets/scores.js"></script>
+  <script defer src="score-chart.js"></script>
+  <script defer src="notebook.js"></script>
+  <script defer src="publicity.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body id="overview">
+  <header>
+    <div class="wrap topbar">
+      <a class="brand" href="#overview"><img src="assets/agent.png" alt="" width="36" height="36">ClarifyVA</a>
+      <nav id="menu" aria-label="Main navigation">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#demo">Demo</a>
+        <a href="#method">Method</a>
+        <a href="#results">Benchmark</a>
+        <a href="#cases">Case studies</a>
+        <a href="#study">User study</a>
+        <a href="#implications">Implications</a>
+        <a href="#paper">Paper</a>
+      </nav>
+      <div class="tools">
+        <a class="language" href="zh.html" lang="zh-CN" hreflang="zh-CN"><i data-icon="globe"></i>中文</a>
+        <button class="toggle" aria-label="Menu" aria-controls="menu" aria-expanded="false"><i data-icon="menu"></i></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="intro">
+          <h1>Clarify<span>VA</span></h1>
+          <h2>Proactive clarification for visual analytics</h2>
+          <p class="summary">An AI agent can interpret one request in several ways. ClarifyVA compares the possible plans and asks about choices that could change your conclusions before it runs the code.</p>
+          <div class="actions">
+            <a class="primary" href="#demo"><i data-icon="play"></i>Try the demo</a>
+            <a class="secondary" href="https://arxiv.org/pdf/2612.34785" target="_blank" rel="noopener"><i data-icon="file"></i>Read paper<i data-icon="external"></i></a>
+          </div>
+        </div>
+        <div class="overview-figure">
+          <div class="request">
+            <img src="assets/analyst.png" alt="">
+            <span id="request">Compare student scores by gender.</span>
+          </div>
+          <div class="fork" aria-hidden="true"><span></span></div>
+          <div class="routes">
+            <a class="path direct" href="#demo" data-route="direct">
+              <strong>Without clarification</strong>
+              <div class="exchange"><img src="assets/agent.png" alt="">I’ll compare averages.</div>
+              <canvas id="means-mini" aria-label="Group averages"></canvas>
+              <span class="verdict"><i data-icon="close"></i>I meant relationships.</span>
+            </a>
+            <a class="path guided" href="#demo" data-route="guided">
+              <strong>With ClarifyVA</strong>
+              <div class="exchange"><img src="assets/agent.png" alt="">Means or relationships?</div>
+              <canvas id="pair-mini" aria-label="Individual score pairs"></canvas>
+              <span class="verdict"><i data-icon="check"></i>Now I can see the trend.</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="wrap block">
+      <div class="section-title">
+        <h2>Interactive demo</h2>
+        <div class="switch strategies" role="group" aria-label="Clarification strategy">
+          <button data-strategy="direct" aria-pressed="false">Without clarification</button>
+          <button data-strategy="guided" aria-pressed="true">With ClarifyVA</button>
+        </div>
+      </div>
+      <p class="scenario">You’re a teacher. Within each gender, do students who score higher in one subject also score higher in another?</p>
+      <div class="workspace">
+        <section class="notebook" id="notebook">
+          <div class="window-title">
+            <h3><i data-icon="code"></i>Notebook</h3>
+            <span id="filename">students.ipynb</span>
+            <select id="runs" aria-label="Review a previous analysis" hidden></select>
+            <button class="mobile-link" data-jump="chat">Chat ↑</button>
+          </div>
+          <div class="notebook-body">
+            <div class="cell">
+              <div class="cell-title">
+                <span id="cell-number"></span>
+                <span id="status"></span>
+                <button id="copy" data-copy="code"><i data-icon="copy"></i><span aria-live="polite">Copy code</span></button>
+              </div>
+              <pre tabindex="0"><code id="code"></code></pre>
+            </div>
+            <div id="preview">
+              <div class="data-title"><i data-icon="data"></i>StudentsPerformance.csv <span>1,000 rows</span></div>
+              <table>
+                <thead><tr><th>Gender</th><th>Math</th><th>Reading</th><th>Writing</th></tr></thead>
+                <tbody></tbody>
+              </table>
+              <div class="plan">
+                <h4>Analysis plan</h4>
+                <p id="plan"></p>
+              </div>
+            </div>
+            <div id="result" hidden>
+              <div class="chart-heading">
+                <h4 id="plot-title"></h4>
+                <div class="legend"><span>Female</span><span>Male</span></div>
+              </div>
+              <canvas id="scores" role="img" aria-labelledby="plot-title" aria-describedby="insight"></canvas>
+              <p id="insight"></p>
+            </div>
+          </div>
+        </section>
+        <section class="chat" id="chat">
+          <div class="window-title">
+            <h3><i data-icon="chat"></i>Chat</h3>
+            <button id="restart"><i data-icon="reset"></i>Restart</button>
+          </div>
+          <div class="chat-content">
+            <div id="messages" role="log" aria-label="User and agent conversation" tabindex="0"></div>
+            <div class="replies">
+              <p id="reply-label">Your reply</p>
+              <div id="options" role="group" aria-labelledby="reply-label"></div>
+              <button class="mobile-link" data-jump="notebook"></button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="caption">
+        <p>Guided simulation based on Figures 1 and 3. The browser calculates each result from the student records.</p>
+        <div class="data-links">
+          <a class="source" download="StudentsPerformance.csv" id="csv">Download CSV ↓</a>
+          <a class="source" href="https://www.kaggle.com/datasets/spscientist/students-performance-in-exams" target="_blank" rel="noopener">Data source<i data-icon="external"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="tinted">
+      <div class="wrap block">
+        <div class="section-title">
+          <h2>How ClarifyVA works</h2>
+          <a class="source" href="https://arxiv.org/pdf/2612.34785#page=4" target="_blank" rel="noopener">Framework diagram<i data-icon="external"></i></a>
+        </div>
+        <div class="method-grid">
+          <div class="steps">
+            <details name="method" open>
+              <summary>Compare possible plans<i data-icon="down"></i></summary>
+              <p>The agent generates five candidate plans and merges duplicates. Where plans disagree, such as whether to compare averages or individual scores, ClarifyVA measures how much support each option has.</p>
+            </details>
+            <details name="method">
+              <summary>Decide whether to ask<i data-icon="down"></i></summary>
+              <p>For each question, ClarifyVA estimates how much an answer could reduce the risk of choosing the wrong plan. It weighs that benefit against the effort of choosing an option and the number of questions already asked.</p>
+            </details>
+            <details name="method">
+              <summary>Update the plan and run it<i data-icon="down"></i></summary>
+              <p>Your answer rules out incompatible plans. ClarifyVA checks the remaining choices again. When another question would offer too little benefit, or after five rounds, it runs the lowest-risk plan and shows the code, charts and insights in the notebook.</p>
+            </details>
+          </div>
+          <button class="figure-button" aria-haspopup="dialog" aria-label="Enlarge the notebook interface">
+            <img src="assets/prototype.png" alt="ClarifyVA notebook with files on the left, Python code and charts in the center, and clarification questions on the right" loading="lazy" width="2053" height="1215">
+            <i data-icon="expand"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="wrap block">
+      <div class="section-title">
+        <h2>Benchmark results</h2>
+        <a href="https://arxiv.org/pdf/2612.34785#page=6" class="source" target="_blank" rel="noopener">Table 1 in the paper<i data-icon="external"></i></a>
+      </div>
+      <div class="benchmark">
+        <div>
+          <p>On 211 tasks adapted from DABench, simulated users answered according to a fixed intent. A run counted as correct when all required outputs matched the reference.</p>
+          <p id="comparison" aria-live="polite"></p>
+        </div>
+        <div>
+          <div class="chart-heading">
+            <h3>Outcome accuracy</h3>
+            <label class="select">
+              <select id="level" aria-label="Request ambiguity">
+                <option value="all">All tasks</option>
+                <option value="low">Low ambiguity</option>
+                <option value="medium">Medium ambiguity</option>
+                <option value="high">High ambiguity</option>
+              </select>
+              <i data-icon="down"></i>
+            </label>
+          </div>
+          <div id="accuracy"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cases" class="tinted">
+      <div class="wrap block">
+        <div class="section-title">
+          <h2>Case studies</h2>
+          <a class="source" href="https://arxiv.org/pdf/2612.34785#page=7" target="_blank" rel="noopener">Figures 4–5 in the paper<i data-icon="external"></i></a>
+        </div>
+        <article id="vast">
+          <h3><span class="figure-ref">Fig. 4</span>Warning signs before a premature release</h3>
+          <button class="figure-button" aria-label="Enlarge Figure 4" aria-haspopup="dialog">
+            <img src="assets/fig4-vast.jpg" width="7128" height="1852" loading="lazy"
+                 alt="Four stages of the VAST investigation, from reconstructing the release to tracking earlier breaks in procedure.">
+            <i data-icon="expand"></i>
+          </button>
+          <dl class="study-notes">
+            <div>
+              <dt>Method</dt>
+              <dd>In the VAST 2026 scenario, ClarifyVA asked when the release began. The analyst chose the first confirmed public disclosure and compared message rates across non-overlapping periods.</dd>
+            </div>
+            <div>
+              <dt>Finding</dt>
+              <dd>The analyst identified <strong>five of six warning categories</strong> and traced an earlier near miss to a public tag on May 29.</dd>
+            </div>
+          </dl>
+        </article>
+        <article id="factory">
+          <h3><span class="figure-ref">Fig. 5</span>Machine occupancy and failed jobs</h3>
+          <button class="figure-button" aria-label="Enlarge Figure 5" aria-haspopup="dialog">
+            <img src="assets/fig5-manufacturing.jpg" width="3420" height="2876" loading="lazy"
+                 alt="The production manager defines planned occupancy, then compares failed jobs by hour, machine and operation.">
+            <i data-icon="expand"></i>
+          </button>
+          <dl class="study-notes">
+            <div>
+              <dt>Method</dt>
+              <dd>When ClarifyVA asked how to count failed jobs, a production manager included their scheduled time in machine occupancy. She then compared daily and hourly failure counts.</dd>
+            </div>
+            <div>
+              <dt>Finding</dt>
+              <dd>The 100% figure measured scheduled capacity. Hourly counts revealed <strong>six failed jobs on two machines</strong> between 1 and 2 p.m. on March 22, a cluster the daily totals hid.</dd>
+            </div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap block" id="study">
+      <div class="section-title">
+        <h2>User study</h2>
+        <a class="source" href="https://arxiv.org/pdf/2612.34785#page=8" target="_blank" rel="noopener">Figures 6–7 in the paper<i data-icon="external"></i></a>
+      </div>
+      <div class="study-figures">
+        <article>
+          <h3><span class="figure-ref">Fig. 6</span>Alignment, trust and engagement</h3>
+          <button class="figure-button" aria-label="Enlarge Figure 6" aria-haspopup="dialog">
+            <img src="assets/fig6-alignment.png" width="766" height="389" loading="lazy"
+                 alt="Box plots comparing ratings of analytical support, trust and engagement, with necessity and usability ratings for ClarifyVA.">
+            <i data-icon="expand"></i>
+          </button>
+        </article>
+        <article>
+          <h3><span class="figure-ref">Fig. 7</span>Workload and self-rated performance</h3>
+          <button class="figure-button" aria-label="Enlarge Figure 7" aria-haspopup="dialog">
+            <img src="assets/fig7-workload.png" width="736" height="385" loading="lazy"
+                 alt="NASA-TLX ratings of mental, physical and time demands, effort, frustration and perceived performance.">
+            <i data-icon="expand"></i>
+          </button>
+        </article>
+      </div>
+      <dl class="study-notes">
+        <div>
+          <dt>Method</dt>
+          <dd>Sixteen university students explored salary and exam data using ClarifyVA and an assistant that generated code directly. The two groups tried the systems in opposite orders.</dd>
+        </div>
+        <div>
+          <dt>Finding</dt>
+          <dd>On a seven-point scale, participants rated alignment with their goals and support for their analysis at <strong>5.69 with ClarifyVA</strong> and <strong>3.64 with direct generation</strong>. They also reported lower workload with ClarifyVA.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="implications" class="tinted">
+      <div class="wrap block">
+        <div class="section-title">
+          <h2>Implications for visual analytics research</h2>
+          <a class="source" href="https://arxiv.org/pdf/2612.34785#page=9" target="_blank" rel="noopener">Discussion in the paper<i data-icon="external"></i></a>
+        </div>
+        <div class="implications-grid">
+          <article>
+            <h3>Making analytical decisions visible</h3>
+            <p>The same question can lead to several valid analysis plans. When an agent shows how it filters, groups, and visualizes the data, analysts can compare alternatives and see which conclusions depend on those choices.</p>
+          </article>
+          <article>
+            <h3>Rethinking agent initiative</h3>
+            <p>An agent should weigh the likely benefit of a question, warning, or suggestion against the effort it takes to respond. Even when the agent is uncertain, it can proceed if the alternatives lead to the same conclusion.</p>
+          </article>
+          <article>
+            <h3>Supporting evolving analytical intent</h3>
+            <p>Analysts often discover what they want to ask as they explore the data. An agent should track how intent evolves across turns, recognizing when a follow-up refines the original question and when it calls for a change of direction.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap block paper" id="paper">
+      <p class="eyebrow">IEEE PacificVis 2027 · TVCG Track · To appear</p>
+      <h2 lang="en">ClarifyVA: Uncertainty-Aware Proactive Clarification for Human–LLM Agent Collaborative Visual Analytics</h2>
+      <p class="authors">Yuheng Zhao<sup>1,2,3</sup>, Xinhang Xie<sup>1</sup>, Yicheng Gao<sup>4</sup>, Tongyu Wu<sup>1</sup>, Jielin Feng<sup>1</sup>, Yu Zhang<sup>5</sup>, Siming Chen<sup>1</sup></p>
+      <p class="affiliations"><span><sup>1</sup>Fudan University</span> <span><sup>2</sup>ELLIS Institute Finland</span> <span><sup>3</sup>Aalto University</span> <span><sup>4</sup>Tongji University</span> <span><sup>5</sup>University of Oxford</span></p>
+      <a class="primary" href="https://arxiv.org/pdf/2612.34785" target="_blank" rel="noopener"><i data-icon="file"></i>Read the full paper<i data-icon="external"></i></a>
+      <section class="citation" id="citation" aria-labelledby="citation-title">
+        <div class="citation-header">
+          <h3 id="citation-title">BibTeX</h3>
+          <a href="assets/ClarifyVA.bib" download="ClarifyVA.bib"><i data-icon="download"></i>Download .bib</a>
+          <button type="button" data-copy="bibtex"><i data-icon="copy"></i><span aria-live="polite">Copy BibTeX</span></button>
+        </div>
+        <pre><code id="bibtex">@article{zhao2027clarifyva,
+  author  = {Zhao, Yuheng and Xie, Xinhang and Gao, Yicheng and Wu, Tongyu and
+             Feng, Jielin and Zhang, Yu and Chen, Siming},
+  title   = {{ClarifyVA}: Uncertainty-Aware Proactive Clarification for
+             Human--{LLM} Agent Collaborative Visual Analytics},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2027},
+  note    = {To appear (IEEE PacificVis 2027, TVCG Track)}
+}</code></pre>
+      </section>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#overview"><img src="assets/agent.png" alt="" width="36" height="36">ClarifyVA</a>
+    <a href="#overview">Back to top ↑</a>
+  </footer>
+  <dialog aria-labelledby="viewer-title">
+    <form method="dialog" class="viewer-bar">
+      <strong id="viewer-title"></strong>
+      <button type="button" id="smaller" aria-label="Zoom out">−</button>
+      <button type="button" id="fit">Fit</button>
+      <button type="button" id="larger" aria-label="Zoom in">+</button>
+      <button aria-label="Close" autofocus><i data-icon="close"></i></button>
+    </form>
+    <div class="viewer-image" tabindex="0"><img alt=""></div>
+  </dialog>
+</body>
+</html>

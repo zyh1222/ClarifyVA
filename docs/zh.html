@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在运行分析前，ClarifyVA 比较候选方案，主动询问会影响结论的关键选择。通过学生成绩互动演示、制造业案例和评测结果了解这项研究。">
+  <title>ClarifyVA — 面向可视分析的主动澄清</title>
+  <link rel="stylesheet" href="publicity.css">
+  <link rel="icon" href="assets/agent.png">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <script defer src="assets/scores.js"></script>
+  <script defer src="score-chart.js"></script>
+  <script defer src="notebook.js"></script>
+  <script defer src="publicity.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body id="overview">
+  <header>
+    <div class="wrap topbar">
+      <a class="brand" href="#overview"><img src="assets/agent.png" alt="" width="36" height="36">ClarifyVA</a>
+      <nav id="menu" aria-label="主导航">
+        <a href="#overview" aria-current="location">概览</a>
+        <a href="#demo">互动演示</a>
+        <a href="#method">方法</a>
+        <a href="#results">基准评测</a>
+        <a href="#cases">案例研究</a>
+        <a href="#study">用户研究</a>
+        <a href="#implications">研究启示</a>
+        <a href="#paper">论文</a>
+      </nav>
+      <div class="tools">
+        <a class="language" href="index.html" lang="en" hreflang="en"><i data-icon="globe"></i>English</a>
+        <button class="toggle" aria-label="菜单" aria-controls="menu" aria-expanded="false"><i data-icon="menu"></i></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="intro">
+          <h1>Clarify<span>VA</span></h1>
+          <h2>面向可视分析的主动澄清</h2>
+          <p class="summary">同一个分析请求，AI 可能有多种解读。ClarifyVA 会比较不同方案，在运行代码前，先向你确认最可能影响结果的选择。</p>
+          <div class="actions">
+            <a class="primary" href="#demo"><i data-icon="play"></i>体验演示</a>
+            <a class="secondary" href="https://arxiv.org/pdf/2612.34785" target="_blank" rel="noopener"><i data-icon="file"></i>阅读论文<i data-icon="external"></i></a>
+          </div>
+        </div>
+        <div class="overview-figure">
+          <div class="request">
+            <img src="assets/analyst.png" alt="">
+            <span id="request">请按性别比较学生成绩。</span>
+          </div>
+          <div class="fork" aria-hidden="true"><span></span></div>
+          <div class="routes">
+            <a class="path direct" href="#demo" data-route="direct">
+              <strong>直接执行</strong>
+              <div class="exchange"><img src="assets/agent.png" alt="">我来算平均分。</div>
+              <canvas id="means-mini" aria-label="各组平均分"></canvas>
+              <span class="verdict"><i data-icon="close"></i>我想看两科的关系。</span>
+            </a>
+            <a class="path guided" href="#demo" data-route="guided">
+              <strong>主动澄清</strong>
+              <div class="exchange"><img src="assets/agent.png" alt="">比平均分，还是看两科关系？</div>
+              <canvas id="pair-mini" aria-label="每位学生的两科成绩"></canvas>
+              <span class="verdict"><i data-icon="check"></i>这下能看出趋势了。</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="wrap block">
+      <div class="section-title">
+        <h2>互动演示</h2>
+        <div class="switch strategies" role="group" aria-label="澄清策略">
+          <button data-strategy="direct" aria-pressed="false">直接执行</button>
+          <button data-strategy="guided" aria-pressed="true">主动澄清</button>
+        </div>
+      </div>
+      <p class="scenario">你是一名老师，想知道一门课考得好的学生，另一门课是否也考得好。请分别观察男生组和女生组。</p>
+      <div class="workspace">
+        <section class="notebook" id="notebook">
+          <div class="window-title">
+            <h3><i data-icon="code"></i>代码笔记本</h3>
+            <span id="filename">students.ipynb</span>
+            <select id="runs" aria-label="回看各次分析" hidden></select>
+            <button class="mobile-link" data-jump="chat">对话 ↑</button>
+          </div>
+          <div class="notebook-body">
+            <div class="cell">
+              <div class="cell-title">
+                <span id="cell-number"></span>
+                <span id="status"></span>
+                <button id="copy" data-copy="code"><i data-icon="copy"></i><span aria-live="polite">复制代码</span></button>
+              </div>
+              <pre tabindex="0"><code id="code"></code></pre>
+            </div>
+            <div id="preview">
+              <div class="data-title"><i data-icon="data"></i>StudentsPerformance.csv <span>1,000 行</span></div>
+              <table>
+                <thead><tr><th>性别</th><th>数学</th><th>阅读</th><th>写作</th></tr></thead>
+                <tbody></tbody>
+              </table>
+              <div class="plan">
+                <h4>分析方案</h4>
+                <p id="plan"></p>
+              </div>
+            </div>
+            <div id="result" hidden>
+              <div class="chart-heading">
+                <h4 id="plot-title"></h4>
+                <div class="legend"><span>女生</span><span>男生</span></div>
+              </div>
+              <canvas id="scores" role="img" aria-labelledby="plot-title" aria-describedby="insight"></canvas>
+              <p id="insight"></p>
+            </div>
+          </div>
+        </section>
+        <section class="chat" id="chat">
+          <div class="window-title">
+            <h3><i data-icon="chat"></i>用户与智能体对话</h3>
+            <button id="restart"><i data-icon="reset"></i>重新开始</button>
+          </div>
+          <div class="chat-content">
+            <div id="messages" role="log" aria-label="用户与智能体的对话" tabindex="0"></div>
+            <div class="replies">
+              <p id="reply-label">你的回复</p>
+              <div id="options" role="group" aria-labelledby="reply-label"></div>
+              <button class="mobile-link" data-jump="notebook"></button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="caption">
+        <p>对话根据论文图 1 和图 3 改编，按预设分支推进。图表由浏览器根据学生成绩实时计算。</p>
+        <div class="data-links">
+          <a class="source" download="StudentsPerformance.csv" id="csv">下载数据 CSV ↓</a>
+          <a class="source" href="https://www.kaggle.com/datasets/spscientist/students-performance-in-exams" target="_blank" rel="noopener">数据来源<i data-icon="external"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="tinted">
+      <div class="wrap block">
+        <div class="section-title">
+          <h2>ClarifyVA 如何决定何时提问</h2>
+          <a class="source" href="https://arxiv.org/pdf/2612.34785#page=4" target="_blank" rel="noopener">查看框架图<i data-icon="external"></i></a>
+        </div>
+        <div class="method-grid">
+          <div class="steps">
+            <details name="method" open>
+              <summary>比较候选方案<i data-icon="down"></i></summary>
+              <p>智能体先生成五个候选方案，合并重复项，再找出方案间的分歧。例如，有些方案比较各科平均分，有些则比较每位学生的成绩。ClarifyVA 会根据各方案的权重，估计每种选择获得的支持程度。</p>
+            </details>
+            <details name="method">
+              <summary>判断是否值得打断用户<i data-icon="down"></i></summary>
+              <p>对于每个问题，ClarifyVA 都会估计回答能在多大程度上降低选错方案的风险，再结合选项数量和已提问的轮次，衡量用户的回答负担。</p>
+            </details>
+            <details name="method">
+              <summary>根据回答更新并执行方案<i data-icon="down"></i></summary>
+              <p>你的回答会排除不符合意图的方案。ClarifyVA 随后重新评估剩余的分歧。当继续提问的收益不足，或已经完成五轮澄清时，系统会执行风险最低的方案，在笔记本中展示代码、图表和分析发现。</p>
+            </details>
+          </div>
+          <button class="figure-button" aria-haspopup="dialog" aria-label="放大查看笔记本界面">
+            <img src="assets/prototype.png" alt="ClarifyVA 界面左侧是文件，中间是代码和图表，右侧是澄清问题" loading="lazy" width="2053" height="1215">
+            <i data-icon="expand"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="wrap block">
+      <div class="section-title">
+        <h2>基准评测</h2>
+        <a href="https://arxiv.org/pdf/2612.34785#page=6" class="source" target="_blank" rel="noopener">查看论文表 1<i data-icon="external"></i></a>
+      </div>
+      <div class="benchmark">
+        <div>
+          <p>研究团队从 DABench 改编了 211 项任务。模拟用户按预设意图回答问题，只有全部所需输出都与参考答案相符，才算任务正确。</p>
+          <p id="comparison" aria-live="polite"></p>
+        </div>
+        <div>
+          <div class="chart-heading">
+            <h3>结果准确率</h3>
+            <label class="select">
+              <select id="level" aria-label="需求歧义程度">
+                <option value="all">全部任务</option>
+                <option value="low">低歧义</option>
+                <option value="medium">中等歧义</option>
+                <option value="high">高歧义</option>
+              </select>
+              <i data-icon="down"></i>
+            </label>
+          </div>
+          <div id="accuracy"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cases" class="tinted">
+      <div class="wrap block">
+        <div class="section-title">
+          <h2>案例研究</h2>
+          <a class="source" href="https://arxiv.org/pdf/2612.34785#page=7" target="_blank" rel="noopener">查看论文图 4、图 5<i data-icon="external"></i></a>
+        </div>
+        <article id="vast">
+          <h3><span class="figure-ref">图 4</span>过早发布前的预警信号</h3>
+          <button class="figure-button" aria-label="放大查看图 4" aria-haspopup="dialog">
+            <img src="assets/fig4-vast.jpg" width="7128" height="1852" loading="lazy"
+                 alt="VAST 案例的四个调查阶段，从重建发布经过到追踪此前偏离流程的行为。">
+            <i data-icon="expand"></i>
+          </button>
+          <dl class="study-notes">
+            <div>
+              <dt>研究方法</dt>
+              <dd>在 VAST 2026 挑战赛案例中，ClarifyVA 询问如何界定发布时间。分析师核对消息内容，以首次公开披露为分界点，比较互不重叠时段内的消息频率。</dd>
+            </div>
+            <div>
+              <dt>研究结论</dt>
+              <dd>分析师识别出<strong>六类预警信号中的五类</strong>，并发现 5 月 29 日的一次公开标记曾险些导致提前披露。</dd>
+            </div>
+          </dl>
+        </article>
+        <article id="factory">
+          <h3><span class="figure-ref">图 5</span>设备占用率与失败作业</h3>
+          <button class="figure-button" aria-label="放大查看图 5" aria-haspopup="dialog">
+            <img src="assets/fig5-manufacturing.jpg" width="3420" height="2876" loading="lazy"
+                 alt="生产经理确定计划占用率的计算方式，随后按小时、机器和工序分析失败作业。">
+            <i data-icon="expand"></i>
+          </button>
+          <dl class="study-notes">
+            <div>
+              <dt>研究方法</dt>
+              <dd>当 ClarifyVA 询问如何处理失败作业时，生产经理选择将其计划加工时长计入设备占用率，再按天和小时分别统计失败作业数。</dd>
+            </div>
+            <div>
+              <dt>研究结论</dt>
+              <dd>100% 的占用率表示计划产能已排满。按小时统计才看出，3 月 22 日 13 时至 14 时有 <strong>6 个失败作业集中在两台机器上</strong>。</dd>
+            </div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap block" id="study">
+      <div class="section-title">
+        <h2>用户研究</h2>
+        <a class="source" href="https://arxiv.org/pdf/2612.34785#page=8" target="_blank" rel="noopener">查看论文图 6、图 7<i data-icon="external"></i></a>
+      </div>
+      <div class="study-figures">
+        <article>
+          <h3><span class="figure-ref">图 6</span>意图匹配、信任与参与度</h3>
+          <button class="figure-button" aria-label="放大查看图 6" aria-haspopup="dialog">
+            <img src="assets/fig6-alignment.png" width="766" height="389" loading="lazy"
+                 alt="分析支持、信任和参与度评分的箱线图，以及参与者对 ClarifyVA 澄清必要性和易用性的评分。">
+            <i data-icon="expand"></i>
+          </button>
+        </article>
+        <article>
+          <h3><span class="figure-ref">图 7</span>工作负荷与自评表现</h3>
+          <button class="figure-button" aria-label="放大查看图 7" aria-haspopup="dialog">
+            <img src="assets/fig7-workload.png" width="736" height="385" loading="lazy"
+                 alt="NASA-TLX 量表中的脑力、体力、时间需求，以及付出、挫折感和自评表现。">
+            <i data-icon="expand"></i>
+          </button>
+        </article>
+      </div>
+      <dl class="study-notes">
+        <div>
+          <dt>研究方法</dt>
+          <dd>16 名大学生分成两组，分别用 ClarifyVA 和直接生成代码的助手分析薪资与考试成绩数据。两组使用系统的顺序相反。</dd>
+        </div>
+        <div>
+          <dt>研究结论</dt>
+          <dd>在意图匹配与分析支持方面，ClarifyVA 的平均评分为 <strong>5.69 分</strong>，直接生成系统为 <strong>3.64 分</strong>（满分 7 分）。参与者也表示，使用 ClarifyVA 时工作负荷更低。</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="implications" class="tinted">
+      <div class="wrap block">
+        <div class="section-title">
+          <h2>对可视分析研究的启示</h2>
+          <a class="source" href="https://arxiv.org/pdf/2612.34785#page=9" target="_blank" rel="noopener">查看论文讨论部分<i data-icon="external"></i></a>
+        </div>
+        <div class="implications-grid">
+          <article>
+            <h3>让分析决策看得见</h3>
+            <p>同一个问题可以有多种分析方案。智能体可以展示它如何筛选数据、划分群组和选择图表，让分析师比较不同方案，判断哪些选择会影响结论。</p>
+          </article>
+          <article>
+            <h3>重新思考智能体的主动性</h3>
+            <p>智能体在提问、提醒或给出建议前，应权衡这次介入能带来多大帮助，以及分析师需要花多少精力回应。如果不同选择都指向同一结论，智能体就可以继续分析，保留尚未解决的分歧。</p>
+          </article>
+          <article>
+            <h3>适应不断演变的分析意图</h3>
+            <p>分析师往往在看到中间结果后，才逐渐明确自己想问什么。智能体需要在多轮交互中持续更新对分析意图的理解，辨别哪些追问是在细化原有问题，哪些意味着探索方向已经改变。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap block paper" id="paper">
+      <p class="eyebrow">IEEE PacificVis 2027 · TVCG Track · 即将发表</p>
+      <h2 lang="en">ClarifyVA: Uncertainty-Aware Proactive Clarification for Human–LLM Agent Collaborative Visual Analytics</h2>
+      <p class="authors">Yuheng Zhao<sup>1,2,3</sup>, Xinhang Xie<sup>1</sup>, Yicheng Gao<sup>4</sup>, Tongyu Wu<sup>1</sup>, Jielin Feng<sup>1</sup>, Yu Zhang<sup>5</sup>, Siming Chen<sup>1</sup></p>
+      <p class="affiliations"><span><sup>1</sup>Fudan University</span> <span><sup>2</sup>ELLIS Institute Finland</span> <span><sup>3</sup>Aalto University</span> <span><sup>4</sup>Tongji University</span> <span><sup>5</sup>University of Oxford</span></p>
+      <a class="primary" href="https://arxiv.org/pdf/2612.34785" target="_blank" rel="noopener"><i data-icon="file"></i>阅读完整论文<i data-icon="external"></i></a>
+      <section class="citation" id="citation" aria-labelledby="citation-title">
+        <div class="citation-header">
+          <h3 id="citation-title">BibTeX</h3>
+          <a href="assets/ClarifyVA.bib" download="ClarifyVA.bib"><i data-icon="download"></i>下载 .bib</a>
+          <button type="button" data-copy="bibtex"><i data-icon="copy"></i><span aria-live="polite">复制 BibTeX</span></button>
+        </div>
+        <pre lang="en"><code id="bibtex">@article{zhao2027clarifyva,
+  author  = {Zhao, Yuheng and Xie, Xinhang and Gao, Yicheng and Wu, Tongyu and
+             Feng, Jielin and Zhang, Yu and Chen, Siming},
+  title   = {{ClarifyVA}: Uncertainty-Aware Proactive Clarification for
+             Human--{LLM} Agent Collaborative Visual Analytics},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2027},
+  note    = {To appear (IEEE PacificVis 2027, TVCG Track)}
+}</code></pre>
+      </section>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#overview"><img src="assets/agent.png" alt="" width="36" height="36">ClarifyVA</a>
+    <a href="#overview">返回顶部 ↑</a>
+  </footer>
+  <dialog aria-labelledby="viewer-title">
+    <form method="dialog" class="viewer-bar">
+      <strong id="viewer-title"></strong>
+      <button type="button" id="smaller" aria-label="缩小">−</button>
+      <button type="button" id="fit">适应窗口</button>
+      <button type="button" id="larger" aria-label="放大">+</button>
+      <button aria-label="关闭" autofocus><i data-icon="close"></i></button>
+    </form>
+    <div class="viewer-image" tabindex="0"><img alt=""></div>
+  </dialog>
+</body>
+</html>
